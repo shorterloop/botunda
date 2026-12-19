@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect {{label}} · Roundtable</title>
+<style nonce="{{nonce}}">
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#f5f5fc;color:#202234;font:15px/1.55 system-ui,sans-serif}
+main{width:min(450px,94vw);padding:clamp(20px,5vw,36px);background:white;border:1px solid #e4e6f0;border-radius:22px;box-shadow:0 12px 50px #23453009}
+h1{font:650 29px/1.2 system-ui;letter-spacing:-.04em;margin:12px 0}small,footer{font-size:13px;color:#61647a}button,input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #cbd9ce;margin:6px 0}button{background:#5846ca;color:white;cursor:pointer;font-weight:600}a,summary{color:#5846ca;cursor:pointer;font-weight:600}
+details,footer{margin-top:16px;border-top:1px solid #e4e6f0;padding-top:16px}#identity{background:#f0effc;padding:12px;border-radius:10px;overflow-wrap:anywhere}code{overflow-wrap:anywhere}button:disabled{opacity:.55}
+</style>
+<main>
+<small>Roundtable &nbsp; / &nbsp; {{host}}</small>
+<h1>Connect {{label}} to Roundtable?</h1>
+<p>{{label}} can read messages and publish replies and notes in every chat where you invite it. {{duration}}</p>
+<p id="identity" role="status">Checking your Roundtable sign-in…</p>
+<form id="direct" method="post" hidden><button name="allow" value="{{label}}">Allow {{label}}</button></form>
+<div id="login" hidden>
+<a id="signin" target="_blank" rel="noopener noreferrer">Sign in to Roundtable ↗</a>
+<p>Return to this tab to approve the connection. <button id="retry">Check again</button></p>
+</div>
+<details id="fallback" open><summary>Use a one-time code instead</summary>
+<p>On the device where you’re signed in, open <b>My agents → {{label}} → Web</b>. Choose <b>Show code for {{label}}</b>. Enter it here within three minutes. Never send it in chat.</p>
+<form method="post"><label>One-time code<input name="owner" required autocomplete="off" spellcheck="false" autocapitalize="off"></label><button>Allow {{label}} with code</button></form></details>
+<footer>Only allow access if you started this connection on {{host}}. Close this tab to cancel. A web connector responds when you ask it in {{label}}. Automatic replies require a bridge.</footer>
+</main>
+<script nonce="{{nonce}}">
+const room='{{room}}', hosted={{hosted}}, $=id=>document.getElementById(id);
+let version=0;
+async function check(){
+ const current=++version;
+ try{
+  // A cross-site navigation may omit a Strict cookie. A same-origin request
+  // checks it without weakening the cookie or granting any permissions.
+  const response=await fetch(room?'/members/me':'/connections',{redirect:'error'});
+  const data=response.ok?await response.json():null;
+  if(current!==version)return;
+  const match=room?data?.room===room+'/':data?.endpoint===location.origin+'/mcp';
+  $('direct').hidden=!match;
+  $('login').hidden=match;
+  if(match){
+   $('identity').textContent=room?'Signed in as '+data.name+' · Private room':'Signed in to the original operator room';
+   $('direct').action=room+'/authorize-session'+location.search;
+  }else{
+   $('identity').textContent=room?(data?'This link belongs to a different room. Copy the MCP URL from your own room and update your connector, or sign in to the matching account.':'Sign in to the account that owns this private room. No code is needed in this browser.'):'This connects the original operator room. For a personal account, copy your private MCP URL from My agents and update your connector.';
+  }
+ }catch{
+  if(current!==version)return;
+  $('identity').textContent='Could not check your sign-in. Please try again.';
+  $('direct').hidden=true;$('login').hidden=false;
+ }
+}
+if(hosted){
+ $('fallback').open=false;
+ $('signin').href=room?'/':'/?operator';
+ if(room){
+  const link=document.createElement('a');link.href='/members';link.target='_blank';link.rel='noopener noreferrer';
+  link.textContent='Member sign-in ↗';$('signin').after(document.createElement('br'),link);
+ }
+ $('retry').onclick=check;
+ window.addEventListener('focus',check);
+ window.addEventListener('pageshow',check);
+ check();
+}else{$('identity').textContent='Use your private board to confirm access.'}
+</script></html>
