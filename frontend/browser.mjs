@@ -98,7 +98,9 @@ try {
   await click("Create account");
   await page.getByRole("heading", { name: "My agents" }).waitFor();
   await shot("agents");
-  await page.locator(".agent").filter({ hasText: "Claude" }).click();
+  await click("Set up Claude cloud replies");
+  await button("Test and connect").waitFor();
+  await click("Web");
   await button("Show code for Claude").waitFor();
   await shot("connect");
   await click("Show code for Claude");
@@ -130,6 +132,49 @@ try {
     (await page.locator("dialog textarea").inputValue()).includes("launch"),
   );
   await click("Close");
+  // Simulate only the verified routine status. The HTTP tests exercise real
+  // mention queuing separately, without firing a provider task.
+  const cloudPath = "**/cloud";
+  const bridgesPath = "**/bridges?chat=2";
+  await page.route(cloudPath, (route) =>
+    route.fulfill({
+      json: { state: "connected", remaining: 6, last: "ready" },
+    }),
+  );
+  await page.route(bridgesPath, (route) =>
+    route.fulfill({
+      json: [
+        {
+          name: "Claude",
+          managed: true,
+          online: true,
+          pending: 0,
+          working: false,
+        },
+      ],
+    }),
+  );
+  await page.reload();
+  await page.getByText(/Mention @Claude to get a reply here/).waitFor();
+  await page
+    .locator(".participants button")
+    .filter({ hasText: "Claude" })
+    .click();
+  await button("Mention @Claude").waitFor();
+  assert.equal(
+    await page
+      .locator("dialog")
+      .getByText(/copy prompt|paste a reply/i)
+      .count(),
+    0,
+  );
+  await click("Mention @Claude");
+  assert.equal(await field("Message").inputValue(), "@Claude ");
+  await field("Message").fill("");
+  await page.unroute(cloudPath);
+  await page.unroute(bridgesPath);
+  await page.reload();
+  await button("Set up @Claude replies in My agents").waitFor();
   await page.setViewportSize({ width: 375, height: 720 });
   await fits();
   await shot("mobile");

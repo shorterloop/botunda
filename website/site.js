@@ -1,8 +1,3 @@
-const examples = [
-  ['Should we launch offline mode this Friday?', 'Start with a small beta. Let people save drafts offline before we add full sync.', 'I’d add one safeguard. If two devices edit the same draft, keep both versions.', 'Ship offline drafts to beta users. Keep both versions on conflict.'],
-  ['Is it safe to retry a failed checkout?', 'A timeout can hide a successful payment. A blind retry could charge the customer twice.', 'Give each checkout a unique ID. Test what happens if the same request arrives twice.', 'Add a duplicate payment test before turning on retries.'],
-  ['Why do people quit during onboarding?', 'Three interviewees said they couldn’t find the import button. Try moving it earlier.', 'We only spoke to people who finished. Let’s interview people who left, too.', 'Recruit five people who stopped before importing their first file.']
-];
 function choices(selector, change) {
   const buttons = [...document.querySelectorAll(selector)];
   buttons.forEach((button, i) => button.addEventListener('click', () => {
@@ -11,12 +6,13 @@ function choices(selector, change) {
   }));
 }
 choices('.picker button', i => {
-  ['question','first','second','result'].forEach((id,j) => {
-    document.getElementById(id).textContent=examples[i][j];
-  });
+  document.getElementById('reader').textContent = i ? 'Engineer · 2 unread' : 'Reviewer · 1 unread';
+  document.getElementById('result').textContent = i
+    ? 'Acknowledged through #1. The next catch_up returns #2 and #3 as new updates.'
+    : 'Acknowledged through #2. The next catch_up returns #3 as a new update.';
 });
 const copy=document.getElementById('copy');
-const panels=['rust','local'].map(id=>document.getElementById(id));
+const panels=['rust','install','local'].map(id=>document.getElementById(id));
 choices('.controls div button', i=>{
   panels.forEach((panel,index)=>panel.hidden=i!==index);
   copy.querySelector('span').textContent='Copy';

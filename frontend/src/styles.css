@@ -450,6 +450,11 @@ header a {
   padding: 10px 0 max(16px, env(safe-area-inset-bottom));
   flex-shrink: 0;
 }
+.mention-status {
+  font-size: 13px;
+  color: var(--ink);
+  padding: 5px 4px 9px;
+}
 .compose > small {
   text-align: center;
   font-size: 12px;

@@ -33,7 +33,7 @@ import {
   type Bridge,
   type Client,
 } from "./common";
-import { status } from "./Agents";
+import { status, type CloudStatus } from "./Agents";
 
 type Discussion = {
   mode: string;
@@ -66,6 +66,7 @@ const mentioned = (text: string, name: string) =>
     .split(/[^\p{L}\p{N}_@-]+/u)
     .includes("@" + name.toLowerCase());
 type Props = {
+  personal: boolean;
   names: string[];
   invited: string[];
   bridges: Bridge[];
@@ -76,6 +77,7 @@ type Props = {
   write: (value: string) => void;
 };
 export function Conversation({
+  personal,
   names,
   invited,
   bridges,
@@ -92,10 +94,16 @@ export function Conversation({
   } = useResource<Entry[]>(url("/entries"), 2000);
   const discussion = useResource<Discussion | null>(url("/discussion"), 5000);
   const d = discussion.value;
+  const cloud = useResource<CloudStatus>(personal ? url("/cloud") : "", 5000);
+  const managed = bridges.find((b) => b.managed && b.name === "Claude");
+  const ready = personal && managed && cloud.value?.state === "connected";
   const [kind, select] = useState("post"),
     [reply, to] = useState<number | null>(null);
   const [target, ask] = useState<{ name: string; entry?: Entry }>(),
     [text, edit] = useState<string>();
+  const targetBridge = bridges.find((b) => b.name === target?.name);
+  const asksClaude =
+    ["post", "question"].includes(kind) && mentioned(draft, "Claude");
   const [notice, setNotice] = useState(""),
     [more, showMore] = useState(false);
   const { run, error: failed, busy } = useAction();
@@ -142,6 +150,22 @@ export function Conversation({
       return;
     }
     if (
+      asksClaude &&
+      personal &&
+      managed &&
+      (!ready ||
+        cloud.error ||
+        !cloud.value?.remaining ||
+        cloud.value.last === "key unavailable")
+    ) {
+      setNotice(
+        cloud.value?.remaining === 0
+          ? "Claude has used all six cloud starts this hour. Try again later. Your draft is still here."
+          : "Check the Claude connection in My agents before sending. Your draft is still here.",
+      );
+      return;
+    }
+    if (
       rounds &&
       !confirm(
         (rounds === 1
@@ -171,6 +195,10 @@ export function Conversation({
         throw e;
       }
       write("");
+      if (asksClaude && personal && !bridges.some((b) => b.name === "Claude"))
+        setNotice(
+          "Saved without an automatic reply. Set up Claude cloud replies in My agents, then send a new @Claude message.",
+        );
       select("post");
       to(null);
       follow.current = true;
@@ -382,7 +410,9 @@ export function Conversation({
                             key={n}
                             onClick={() => ask({ name: n, entry })}
                           >
-                            Ask {n} ↗
+                            {n === "Claude" && personal
+                              ? "Claude setup"
+                              : "Ask " + n + " ↗"}
                           </button>
                         ))}
                   </ChatMessage>
@@ -452,6 +482,37 @@ export function Conversation({
           </section>
         )}
         <Notice text={error || failed || discussion.error || notice} />
+        {personal && cloud.value?.state === "off" && (
+          <Button
+            size="sm"
+            variant="ghost"
+            label="Set up @Claude replies in My agents"
+            onClick={agents}
+          />
+        )}
+        {ready && !invited.includes("Claude") && (
+          <Button
+            size="sm"
+            variant="ghost"
+            label="Invite Claude for @mentions"
+            onClick={invite}
+          />
+        )}
+        {ready && invited.includes("Claude") && (
+          <div className="mention-status" role="status">
+            {managed.working
+              ? "Waiting for Claude’s reply…"
+              : managed.pending
+                ? "Queued for Claude"
+                : cloud.error || cloud.value?.last === "key unavailable"
+                  ? "Check Claude setup in My agents"
+                  : cloud.value?.remaining === 0
+                    ? "Claude has reached the hourly limit"
+                    : "Mention @Claude to get a reply here"}
+            {" · "}
+            {cloud.value?.remaining} of 6 starts left this hour
+          </div>
+        )}
         <ChatComposer
           value={draft}
           onSubmit={submit}
@@ -477,7 +538,11 @@ export function Conversation({
               aria-label="Message"
               value={draft}
               readOnly={busy}
-              placeholder="Write a message or @mention an agent…"
+              placeholder={
+                ready && invited.includes("Claude")
+                  ? "Message or ask @Claude…"
+                  : "Write a message or @mention an agent…"
+              }
               rows={1}
               onChange={(e) => {
                 write(e.target.value);
@@ -565,44 +630,58 @@ export function Conversation({
           <Modal title={target.name} close={close}>
             <div className="stack">
               <p>
-                {bridges.some((b) => b.name === target.name)
-                  ? "Mention this agent to queue a reply. The bridge must be listening."
-                  : "For a connected web assistant, copy the prompt and paste it into its chat. Otherwise share a reviewed handoff."}
+                {targetBridge?.managed
+                  ? "Send @Claude a message or question. The cloud routine posts the answer directly here. Each request uses your Claude plan."
+                  : targetBridge
+                    ? "Mention this agent to queue a reply. Keep the local bridge running to receive the answer here."
+                    : personal && target.name === "Claude"
+                      ? "Connect a Claude Code routine in My agents to receive replies here when you mention @Claude. A web connector alone needs a prompt in Claude."
+                      : "For a connected web assistant, copy the prompt and paste it into its chat. Otherwise share a reviewed handoff."}
               </p>
-              <Button
-                label={"Mention @" + target.name}
-                icon={<AtSign size={16} />}
-                onClick={() => {
-                  write((draft ? draft + " " : "") + "@" + target.name + " ");
-                  select("post");
-                  close();
-                  focus();
-                }}
-              />
-              <CopyButton
-                text={prompt}
-                label="Copy prompt for connected chat"
-                onCopy={() => {
-                  close();
-                  setNotice(
-                    "Prompt copied. Paste into your connected assistant.",
-                  );
-                }}
-              />
-              <Button
-                variant="secondary"
-                label="Review handoff"
-                onClick={handoff}
-              />
-              {manual.includes(target.name) && (
+              {(targetBridge || !personal || target.name !== "Claude") && (
                 <Button
-                  label="Paste a reply"
-                  variant="secondary"
-                  onClick={paste}
+                  label={"Mention @" + target.name}
+                  icon={<AtSign size={16} />}
+                  onClick={() => {
+                    write((draft ? draft + " " : "") + "@" + target.name + " ");
+                    select("post");
+                    close();
+                    focus();
+                  }}
                 />
               )}
+              {!targetBridge && !(personal && target.name === "Claude") && (
+                <>
+                  <CopyButton
+                    text={prompt}
+                    label="Copy prompt for connected chat"
+                    onCopy={() => {
+                      close();
+                      setNotice(
+                        "Prompt copied. Paste into your connected assistant.",
+                      );
+                    }}
+                  />
+                  <Button
+                    variant="secondary"
+                    label="Review handoff"
+                    onClick={handoff}
+                  />
+                  {manual.includes(target.name) && (
+                    <Button
+                      label="Paste a reply"
+                      variant="secondary"
+                      onClick={paste}
+                    />
+                  )}
+                </>
+              )}
               <Button
-                label="Manage connection"
+                label={
+                  !targetBridge && personal && target.name === "Claude"
+                    ? "Set up Claude in My agents"
+                    : "Manage connection"
+                }
                 variant="ghost"
                 onClick={() => {
                   close();

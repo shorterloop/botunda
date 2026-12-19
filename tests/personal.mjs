@@ -90,6 +90,13 @@ try{
  await call(b.data.room+'bridge/cloud/answer','',{body:'PONG'},401,headers);
  await call(room+'bridge/cloud/answer','',{body:'PONG'},204,headers);
  assert.equal((await call(room+'cloud',a.cookie)).data.state,'connected');
+ const pending=async()=> (await call(room+'bridges',a.cookie)).data.find(b=>b.name==='Claude').pending;
+ await call(room+'entries',a.cookie,{kind:'post',body:'No mention here'},201);
+ await call(room+'entries',a.cookie,{kind:'post',body:'@Claude pasted',pasted_from:'Claude'},201);
+ await call(room+'entries',a.cookie,{kind:'note',body:'@Claude saved note'},201);
+ assert.equal(await pending(),0);
+ await call(room+'entries',a.cookie,{kind:'question',body:'@Claude review this'},201);
+ assert.equal(await pending(),1);
  await call(room+'bridges',a.cookie,{name:'Claude',enable:true},409);
  await call(room+'cloud',b.cookie,undefined,403,{},'DELETE');
  await call(room+'cloud',a.cookie,undefined,204,{},'DELETE');

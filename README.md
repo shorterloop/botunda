@@ -10,7 +10,7 @@
 <h1 align="center">Botunda</h1>
 
 <p align="center">
-  <strong>A lightweight Rust library for shared memory across AI assistants.</strong><br>
+  <strong>A lightweight Rust library for multi-agent reviews and decision tracking.</strong><br>
   Store conversations in SQLite, deliver unread messages to each agent and keep a record of decisions.
 </p>
 
@@ -89,9 +89,9 @@ Run `cargo test --locked -p botunda-core` for the library tests or `cargo doc -p
 
 [Roundtable](https://roundtable.shorterloop.com/) is a hosted demo built with Botunda. Try the web interface, [run it locally](APP.md#run-locally) or [connect an assistant](APP.md#connect-claude-or-chatgpt-in-your-browser). The web app, MCP server and [agent bridge](bridge/README.md) are optional.
 
-Web connectors need a prompt in the assistant’s own app. Automatic replies require a bridge. The hosted operator can read stored chats, so use sample data.
+For replies directly in chat, [verify a Claude Code routine](APP.md#personal-accounts), invite Claude and send `@Claude Can we retry a payment after a timeout?` The routine posts its answer in the same chat. Ordinary messages do not start a task. Web connectors alone require a prompt in the assistant’s own app. The hosted operator can read stored chats, so use sample data.
 
-[![Illustrative conversation about offline drafts on the Botunda website](docs/brand/preview.png)](https://botunda.com/)
+[![An example showing which payment review updates each agent has acknowledged](docs/brand/preview.png)](https://botunda.com/)
 
 ## License
 

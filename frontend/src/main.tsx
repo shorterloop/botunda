@@ -323,6 +323,7 @@ function Board() {
         {chat && (
           <div className="chatview" hidden={tab !== "chat"}>
             <Conversation
+              personal={!!member?.personal}
               names={names}
               invited={invited}
               invite={invite}

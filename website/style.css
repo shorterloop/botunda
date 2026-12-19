@@ -63,10 +63,16 @@ small{font-size:14px;color:#626278}small b{font-weight:630}
 .space{padding:104px 0}
 .eyebrow{color:var(--accent);margin-bottom:13px}
 h2{font-size:clamp(38px,4.1vw,58px);letter-spacing:-.041em;line-height:1.07;font-weight:735}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6%;margin-top:48px}
-.symbol svg{width:90px;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;fill:none;margin-left:-12px}
-h3{font-size:24px;letter-spacing:-.7px;margin:12px 0 8px;line-height:1.25}
-.steps p,details p{font-size:17px;color:var(--grey)}
+.demo-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:7%;align-items:center}
+.demo-grid p,.demo-grid ol{font-size:17px;color:var(--grey);margin:20px 0}
+.demo-grid ol{padding-left:22px}
+.demo-grid li+li{margin-top:12px}
+.demo-grid strong{color:var(--ink)}
+.demo-grid figure{margin:0;padding:20px;background:white;border:1px solid var(--border);border-radius:20px;box-shadow:0 12px 40px #4e398c0d}
+.demo-grid img,.handoff{display:block;width:100%;height:auto}
+.handoff{max-width:390px;margin:20px auto 0;border-radius:20px}
+figcaption{font-size:14px;color:var(--grey);margin-top:14px}
+details p{font-size:17px;color:var(--grey)}
 .dev{background:#1b1b2c;color:white;padding:85px 0}
 .devgrid{display:grid;grid-template-columns: .9fr 1.1fr;align-items:center;gap:7%}
 .dev .eyebrow{color:#c3baff}
@@ -75,7 +81,7 @@ h3{font-size:24px;letter-spacing:-.7px;margin:12px 0 8px;line-height:1.25}
 .resources{color:#ddd9fc;gap:20px;font-size:15px;margin-top:21px}
 .resources a:hover,details a:hover{text-decoration:underline}
 .panel{min-width:0;background:#29293e;border:1px solid #42425c;border-radius:20px;padding:24px}
-.controls{justify-content:space-between;gap:4px}
+.controls{justify-content:space-between;gap:4px;flex-wrap:wrap}.controls>div{display:flex;flex-wrap:wrap}.controls button{padding-inline:9px}
 .controls button{color:#deddee;border-radius:9px}
 .controls button[aria-pressed=true]{background:#494663;color:white}
 .controls button:hover{color:white}
@@ -94,7 +100,7 @@ footer span{color:var(--grey)}
 footer span a{font-weight:700;color:var(--ink)}
 @media(max-width:1110px){
 .hero{gap:3%;padding:65px 0 75px}.actions .btn{font-size:15px;padding:14px}.example{width:92%}.thread{padding:20px}.bot2{left:-6%}.bot1{right:-4%;top:-5%}
-.devgrid{gap:4%}.steps{gap:4%}
+.devgrid{gap:4%}
 }
 @media(max-width:950px){
 .hero{grid-template-columns:1fr;gap:80px;padding:50px 0 75px}
@@ -102,9 +108,8 @@ footer span a{font-weight:700;color:var(--ink)}
 h1{font-size:clamp(52px,10.6vw,90px)}
 .scene{width:min(98%,550px)}.example{width:86%}.bot1{top:-11%;right:0}.bot2{left:-1%}
 .strip .wrap{font-size:15px;gap:7px}.strip i{font-size:15px}
-.devgrid,.faq{grid-template-columns:1fr;gap:36px}.panel{width:100%}.space{padding:74px 0}
-.dev h2 br{display:none}.dev h2{max-width:420px}
-.steps{gap:3%}h3{font-size:21px}.steps p{font-size:16px}
+.devgrid,.faq,.demo-grid{grid-template-columns:1fr;gap:36px}.panel{width:100%}.space{padding:74px 0}
+.dev h2 br{display:block}.dev h2{max-width:420px}
 }
 @media(max-width:710px){
 .wrap{width:90%}.bar{padding-block:18px;gap:12px;flex-wrap:wrap}.brand{font-size:24px}.brand img{width:32px;height:32px}
@@ -118,7 +123,6 @@ nav{order:3;justify-content:center;width:100%;font-size:14px;gap:25px;padding-to
 .face{width:29px;height:29px;font-size:13px}.picker{padding:0 5px 16px;gap:2px}.picker button{padding:8px 11px;font-size:13px}
 .bot1{width:21%;top:-6%;right:-2%}.bot2{left:-4%;bottom:-6%;width:17%}.star{display:none}.decision{padding:11px 12px}
 .strip .wrap{justify-content:center;flex-wrap:wrap;column-gap:20px;padding:19px 0}.strip i{display:none}.strip span,.strip strong{font-size:14px}
-.steps{grid-template-columns:1fr;gap:26px;margin-top:30px}.steps article{display:grid;grid-template-columns:60px 1fr;gap:0 16px}.symbol{grid-row:span 2}.symbol svg{width:72px;margin-left:-8px}h3{margin-top:5px}
 .space,.dev{padding:56px 0}.panel{padding:15px}.panel p,pre{font-size:14px}pre{padding:12px;font-size:12px}.controls button{font-size:13px;padding:7px 9px}.dev p{font-size:16px}.panel p{font-size:14px}
 summary{font-size:18px}details p{font-size:16px;padding-right:10px}footer .bar{justify-content:center;gap:15px;font-size:14px}footer .brand{width:100%;justify-content:center}
 }

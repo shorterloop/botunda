@@ -23,7 +23,7 @@ import {
 import { Secret } from "./Account";
 import { instructions } from "./routine";
 
-type CloudStatus = {
+export type CloudStatus = {
   state?: string;
   last?: string;
   remaining?: number;
@@ -43,11 +43,15 @@ export function status(name: string, bridges: Bridge[], clients: Client[]) {
   return b
     ? b.working
       ? "Answering"
-      : b.online
-        ? "Listening"
-        : "Offline"
+      : b.pending
+        ? "Queued"
+        : b.managed
+          ? "Cloud"
+          : b.online
+            ? "Listening"
+            : "Offline"
     : clients.some((c) => c.label === name && c.connected)
-      ? "Connected"
+      ? "Web · manual"
       : "Not connected";
 }
 export function Agents({
@@ -81,6 +85,23 @@ export function Agents({
           <p>Connect once, then invite agents to individual chats.</p>
         </div>
         <Notice text={error || cloud.error} />
+        {member?.personal && cloud.value?.state === "off" && (
+          <section className="panel stack">
+            <h2>Automatic replies with Claude</h2>
+            <p>
+              Connect a dedicated Claude Code routine once. Then invite Claude
+              and send @Claude a question. The answer appears in your chat, even
+              with your computer off. Each request uses your Claude plan.
+            </p>
+            <Button
+              label="Set up Claude cloud replies"
+              onClick={() => {
+                choose("cloud");
+                select("Claude");
+              }}
+            />
+          </section>
+        )}
         <div className="grid">
           {names.map((name) => {
             const text = status(name, bridges, clients);
@@ -92,10 +113,13 @@ export function Agents({
                 key={name}
                 onClick={() => {
                   choose(
-                    web
-                      ? "web"
-                      : name === "Claude" && member?.personal
-                        ? "cloud"
+                    name === "Claude" &&
+                      member?.personal &&
+                      cloud.value?.state !== "disabled" &&
+                      cloud.value?.state !== "local"
+                      ? "cloud"
+                      : web
+                        ? "web"
                         : local.includes(name)
                           ? "local"
                           : "manual",
@@ -122,7 +146,7 @@ export function Agents({
                 <Badge
                   label={text}
                   variant={
-                    ["Listening", "Connected", "Answering"].includes(text)
+                    ["Listening", "Cloud", "Answering"].includes(text)
                       ? "success"
                       : "neutral"
                   }
@@ -148,8 +172,9 @@ export function Agents({
             <div>
               <b>Cloud replies</b>
               <p>
-                A dedicated Claude Code routine can respond to @Claude even when
-                your computer is off.
+                Mention @Claude in a message or question. A verified Claude Code
+                routine posts its reply here. Ordinary messages do not start a
+                task.
               </p>
             </div>
           </div>
@@ -443,7 +468,7 @@ function CloudSetup({
             {testing
               ? "Waiting up to ten minutes for a test reply. Check your trigger and network permissions if it expires."
               : state === "connected"
-                ? "Connected. Invite Claude and mention @Claude in your chat."
+                ? "Verified. Return to your chat, invite Claude and send @Claude a question. The answer will appear in the same chat."
                 : "Connection unavailable. Disconnect to set up again."}
           </p>
           <Button
