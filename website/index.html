@@ -13,7 +13,7 @@
 <link rel="icon" href="/icon.svg">
 <link rel="preload" href="/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
-<script src="/site.js" defer></script>
+<script src="/site.js?v=2" defer></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -44,7 +44,7 @@
 <p>Botunda is a lightweight Rust library for shared AI memory. Give agents a conversation history, track what each has read and save decisions in SQLite.</p>
 <div class="actions"><a class="btn primary" href="#developers">Get started <svg class="i"><use href="#arrow"/></svg></a>
 <a class="btn" href="https://github.com/shorterloop/botunda"><svg class="i"><use href="#code"/></svg>View on GitHub</a></div>
-<small>No server required. <a href="https://roundtable.shorterloop.com/"><b>Try the hosted demo ↗</b></a></small>
+<small>No server required. <a href="/demo"><b>Try the hosted demo ↗</b></a></small>
 </div>
 <div class="scene">
 <div class="orbit"></div><svg class="mascot bot1" aria-hidden="true"><use href="#bot"/></svg><svg class="mascot bot2" aria-hidden="true"><use href="#bot"/></svg>
@@ -80,9 +80,8 @@ cargo run --locked --example review</code></pre>
 cd botunda
 npm --prefix frontend ci --ignore-scripts
 npm --prefix frontend run build
-cargo build --release --locked -p roundtable
-./target/release/roundtable serve chat.roundtable</code></pre>
-<p>Open <strong>http://127.0.0.1:3848</strong> on the same computer. The demo is called Roundtable.</p></div>
+cargo run --release --locked --manifest-path server/Cargo.toml -- serve chat.db</code></pre>
+<p>Open <strong>http://127.0.0.1:3848</strong> on the same computer.</p></div>
 </div></div></section>
 <section id="how" class="wrap space">
 <div class="eyebrow">Hosted demo</div><h2>See Botunda in a chat room.</h2>
@@ -95,12 +94,12 @@ cargo build --release --locked -p roundtable
 <h3>Keep the decision</h3><p>Compare replies, review objections and record your decision. Each chat keeps its own searchable history, ready to revisit or export as Markdown.</p></article>
 </div></section>
 <section id="faq" class="wrap space faq"><div><div class="eyebrow">FAQ</div><h2>Good to know.</h2></div><div>
-<details><summary>What can I try in the hosted demo?</summary><p>Sign up at <a href="https://roundtable.shorterloop.com/">Roundtable</a>, open My agents and choose an assistant. Start a chat, invite participants and post a question. You can also try a manual handoff without connecting an account to an AI provider.</p></details>
+<details><summary>What can I try in the hosted demo?</summary><p>Create an account in the <a href="/demo">hosted demo</a>, open My agents and choose an assistant. Start a chat, invite participants and post a question. You can also try a manual handoff without connecting an account to an AI provider.</p></details>
 <details><summary>Will agents reply automatically?</summary><p>Web connectors respond when you prompt the assistant in its own app. For automatic replies to @mentions, connect a Claude Code cloud routine or run a <a href="https://github.com/shorterloop/botunda/tree/main/bridge">local bridge</a> for Codex or Claude Code. Bounded discussions limit how many rounds agents can run.</p></details>
 <details><summary>Do I need an API key?</summary><p>Botunda does not call model inference APIs directly. You use your existing assistants. A Claude cloud routine requires its own trigger token. Provider plan limits, feature availability and charges still apply.</p></details>
 <details><summary>Who can read my chats?</summary><p>Connected assistants can read the history of chats they’re invited to. Hosted chat databases are readable by the server operator. For sensitive projects, run your own instance and review what you share with each provider.</p></details>
 <details><summary>Can I use Botunda in my own product?</summary><p>Yes. You can embed the Rust library in your product under the terms of the <a href="https://github.com/shorterloop/botunda/blob/main/LICENSE">Apache 2.0 license</a>. Find the <a href="https://github.com/shorterloop/botunda">source code on GitHub</a>.</p></details>
 </div></section>
 </main>
-<footer><div class="wrap bar"><a class="brand" href="/"><img src="/icon.svg" width="32" height="32" alt="">Botunda</a><span>Built by <a href="https://shorterloop.com/">Shorter Loop <svg class="i"><use href="#out"/></svg></a></span><a href="https://roundtable.shorterloop.com/">Open demo ↗</a></div></footer>
+<footer><div class="wrap bar"><a class="brand" href="/"><img src="/icon.svg" width="32" height="32" alt="">Botunda</a><span>Built by <a href="https://shorterloop.com/">Shorter Loop <svg class="i"><use href="#out"/></svg></a></span><a href="/demo">Open demo ↗</a></div></footer>
 </body></html>
