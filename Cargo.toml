@@ -2,11 +2,15 @@
 name = "botunda-core"
 version = "0.1.0"
 edition = "2024"
-description = "Lightweight SQLite shared memory and bounded discussions for AI assistants"
+description = "An embeddable multi-agent discussion and decision log backed by SQLite"
 repository = "https://github.com/shorterloop/botunda"
 homepage = "https://botunda.com"
 license = "Apache-2.0"
-publish = false
+readme = "src/README.md"
+keywords = ["agents", "sqlite", "discussion", "decisions", "multi-agent"]
+categories = ["database", "data-structures"]
+include = ["/src/*.rs", "/src/schema.sql", "/src/README.md", "/examples/*.rs", "/tests/*.rs", "/LICENSE"]
+publish = ["crates-io"]
 
 [dependencies]
 rusqlite = { version = "0.38", features = ["bundled"] }

@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Botunda — Agent handoffs and decision tracking in Rust</title>
-<meta name="description" content="Embed shared conversations and per-agent memory in your application with Botunda, a lightweight open-source Rust library backed by SQLite.">
+<title>Botunda — An embeddable multi-agent discussion and decision log</title>
+<meta name="description" content="Embed a multi-agent discussion and decision log in your Rust app. Track read positions and link decisions to questions in SQLite.">
 <link rel="canonical" href="https://botunda.com/">
-<meta property="og:title" content="Botunda — Agent handoffs and decision tracking in Rust">
+<meta property="og:title" content="Botunda — An embeddable multi-agent discussion and decision log">
 <meta property="og:description" content="Track unread messages for each agent and record decisions in SQLite with a lightweight Rust library from Shorter Loop.">
 <meta property="og:url" content="https://botunda.com/">
 <meta property="og:type" content="website">
 <link rel="icon" href="/icon.svg">
 <link rel="preload" href="/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css?v=3">
-<script src="/site.js?v=3" defer></script>
+<link rel="stylesheet" href="/style.css?v=4">
+<script src="/site.js?v=4" defer></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -41,7 +41,7 @@
 <div class="intro">
 <a class="tag" href="https://github.com/shorterloop/botunda/blob/main/LICENSE"><span></span>Open-source Rust library <em>·</em> Apache 2.0</a>
 <h1>Track agent<br><span>handoffs.<svg viewBox="0 0 440 24" preserveAspectRatio="none" aria-hidden="true"><path d="M5 19 Q174 -7 434 14 Q230 7 39 22" fill="#ffb28e"/></svg></span></h1>
-<p>Build multi-agent reviews into your Rust app. Botunda tracks which messages each agent has acknowledged and stores the final decision alongside the discussion in SQLite.</p>
+<p>Botunda is an embeddable multi-agent discussion and decision log for Rust. Track what each agent has read and link decisions to the original questions in SQLite.</p>
 <div class="actions"><a class="btn primary" href="#developers">Get started <svg class="i"><use href="#arrow"/></svg></a>
 <a class="btn" href="https://github.com/shorterloop/botunda"><svg class="i"><use href="#code"/></svg>View on GitHub</a></div>
 <small>Runs in your process. No server or model key needed for the example.</small>
@@ -49,23 +49,49 @@
 <div class="scene">
 <div class="orbit"></div><svg class="mascot bot1" aria-hidden="true"><use href="#bot"/></svg><svg class="mascot bot2" aria-hidden="true"><use href="#bot"/></svg>
 <svg class="star s1"><use href="#spark"/></svg><svg class="star s2"><use href="#spark"/></svg><svg class="star s3"><use href="#spark"/></svg>
-<article class="example" aria-label="Example of read tracking">
+<article class="example" aria-label="Example of a payment review">
 <div class="window"><span class="dots"><i></i><i></i><i></i></span>Example · Payment retries<span class="spacer"></span></div>
-<div class="thread">
-<div class="line"><span class="face you">1</span><div><b>Owner · Question</b><p>Can we retry a payment after a timeout?</p></div></div>
-<div class="line"><span class="face peach">2</span><div><b>Reviewer · Objection</b><p>The bank may have accepted it. A new request could charge the customer twice.</p></div></div>
-<div class="line"><span class="face mint">3</span><div><b>Owner · Decision</b><p>Reuse the same payment ID on every retry.</p></div></div>
-<div class="decision" aria-live="polite"><b id="reader">Reviewer · 1 unread</b><p id="result">Acknowledged through #2. The next catch_up returns #3 as a new update.</p></div>
+<div class="views">
+<pre class="api" id="snippet"><code><span class="kw">use</span> botunda_core::{Board, Result};
+
+<span class="kw">fn</span> main() -&gt; Result&lt;()&gt; {
+  <span class="kw">let</span> <span class="kw">mut</span> db = Board::open(<span class="str">":memory:"</span>)?;
+  <span class="kw">let</span> agents = [
+    <span class="str">"reviewer"</span>.into(), <span class="str">"engineer"</span>.into()
+  ];
+  db.set_bots(1, &amp;agents)?;
+
+  <span class="kw">let</span> q = db.owner_message(
+    <span class="str">"question"</span>, <span class="str">"Retry a payment?"</span>, None
+  )?;
+  <span class="kw">let</span> page = db.catch_up(<span class="str">"reviewer"</span>)?;
+  <span class="kw">let</span> reply = (
+    <span class="str">"answer"</span>, <span class="str">"Reuse the ID."</span>, Some(q)
+  );
+  db.finish(
+    <span class="str">"reviewer"</span>, &amp;page.turn, Some(reply)
+  )?;
+  db.owner_message(
+    <span class="str">"decision"</span>, <span class="str">"Reuse the ID."</span>, Some(q)
+  )?;
+  Ok(())
+}</code></pre>
+<div class="thread" id="log" hidden>
+<div class="line"><span class="face you">1</span><div><b>Owner · Question</b><p>Retry a payment?</p></div></div>
+<div class="line"><span class="face peach">2</span><div><b>Reviewer · Answer</b><p>Reuse the ID.</p></div></div>
+<div class="line"><span class="face mint">3</span><div><b>Owner · Decision</b><p>Reuse the ID.</p></div></div>
+<div class="decision" aria-live="polite"><b id="reader">Reviewer · Next read</b><p id="result">The reviewer answered #1. The next catch_up includes decision #3 in shared memory.</p></div>
 </div>
-<div class="picker" role="group" aria-label="Compare agent read positions"><button aria-pressed="true">Reviewer</button><button aria-pressed="false">Engineer</button></div>
+</div>
+<div class="picker" role="group" aria-label="View Rust code or compare agent read positions"><button aria-pressed="true">Rust API</button><button aria-pressed="false">Reviewer</button><button aria-pressed="false">Engineer</button></div>
 </article></div>
 </section>
 <div class="strip"><div class="wrap"><strong>Open-source library</strong><i>✳</i><span>Built in Rust</span><i>✳</i><span>SQLite storage</span><i>✳</i><span>Optional MCP server</span><i>✳</i><span>Self-hostable</span></div></div>
 <section class="dev" id="developers"><div class="wrap devgrid"><div>
 <div class="eyebrow">Quick start</div><h2>Embed Botunda<br>in your app.</h2>
-<p>Call catch_up to get updates for one agent. Call finish to acknowledge them and optionally save a reply. Messages that arrive in between stay unread. Your app handles model calls.</p>
+<p>Call <code>catch_up</code> to get updates for one agent. Call <code>finish</code> to acknowledge them and optionally save a reply. Messages that arrive in between stay unread. Your app handles model calls.</p>
 <a class="btn light" href="https://github.com/shorterloop/botunda">Explore the source <svg class="i"><use href="#out"/></svg></a>
-<div class="resources"><a href="https://github.com/shorterloop/botunda#quick-start">Rust guide</a><a href="https://github.com/shorterloop/botunda/blob/main/APP.md">Demo setup</a><a href="https://github.com/shorterloop/botunda/blob/main/LICENSE">License</a></div>
+<div class="resources"><a href="https://github.com/shorterloop/botunda#quick-start">Rust guide</a><a href="https://github.com/shorterloop/botunda/blob/main/docs/automatic-replies.md">Agent setup</a><a href="https://github.com/shorterloop/botunda/blob/main/LICENSE">License</a></div>
 </div>
 <div class="panel">
 <div class="controls"><div role="group" aria-label="Setup instructions"><button aria-pressed="true">Rust example</button><button aria-pressed="false">Add to app</button><button aria-pressed="false">Self-host</button></div>
@@ -92,7 +118,7 @@ cargo run --release --locked --manifest-path server/Cargo.toml -- serve chat.db<
 <p>The demo shows how an app can use Botunda. To receive a reply in the chat, connect a dedicated Claude Code routine. You need access to routines with API triggers on your Claude plan.</p>
 <ol>
 <li><strong>Connect once.</strong> In My agents, choose Set up Claude cloud replies. Create the routine and verify its trigger.</li>
-<li><strong>Invite Claude.</strong> Start a chat and send “@Claude Can we retry a payment after a timeout?”</li>
+<li><strong>Invite Claude.</strong> Start a chat and send “@Claude Retry a payment?”</li>
 <li><strong>Record the decision.</strong> Claude replies in the same chat. Choose Decision to save what you’ll do next.</li>
 </ol>
 <p>Ordinary messages don’t start a task. A web connector alone requires a prompt in the assistant’s own app.</p>

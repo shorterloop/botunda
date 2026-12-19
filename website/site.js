@@ -6,10 +6,13 @@ function choices(selector, change) {
   }));
 }
 choices('.picker button', i => {
-  document.getElementById('reader').textContent = i ? 'Engineer · 2 unread' : 'Reviewer · 1 unread';
-  document.getElementById('result').textContent = i
-    ? 'Acknowledged through #1. The next catch_up returns #2 and #3 as new updates.'
-    : 'Acknowledged through #2. The next catch_up returns #3 as a new update.';
+  document.getElementById('snippet').hidden = i !== 0;
+  document.getElementById('log').hidden = i === 0;
+  if (!i) return;
+  document.getElementById('reader').textContent = i === 2 ? 'Engineer · First read' : 'Reviewer · Next read';
+  document.getElementById('result').textContent = i === 2
+    ? 'The engineer sees question #1 and answer #2 as updates, plus decision #3 in shared memory.'
+    : 'The reviewer answered #1. The next catch_up includes decision #3 in shared memory.';
 });
 const copy=document.getElementById('copy');
 const panels=['rust','install','local'].map(id=>document.getElementById(id));

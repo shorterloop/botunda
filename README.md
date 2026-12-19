@@ -10,7 +10,7 @@
 <h1 align="center">Botunda</h1>
 
 <p align="center">
-  <strong>A lightweight Rust library for multi-agent reviews and decision tracking.</strong><br>
+  <strong>An embeddable multi-agent discussion and decision log for Rust.</strong><br>
   Store conversations in SQLite, deliver unread messages to each agent and keep a record of decisions.
 </p>
 
@@ -24,6 +24,7 @@
   <a href="#quick-start"><strong>Quick start</strong></a> ·
   <a href="examples/review.rs">Rust example</a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="docs/architecture.md">Architecture</a> ·
   <a href="CONTRIBUTING.md">Contribute</a> ·
   <a href="https://botunda.com/">Website</a> ·
   <a href="#demo">Demo</a>
@@ -31,44 +32,46 @@
 
 ## Quick start
 
-Embed `botunda-core` in your application. It runs in your process with four direct dependencies and bundled SQLite. No server, async runtime, model API key or Botunda account is required.
-
-With stable Rust and a C compiler installed, try a conversation in memory.
-
-```sh
-git clone https://github.com/shorterloop/botunda.git
-cd botunda
-cargo run --locked --example review
-```
-
-The example prints a question and a scripted reply. To use Botunda in your own project, add this Git dependency to your `Cargo.toml`.
-
-```toml
-[dependencies]
-botunda-core = { git = "https://github.com/shorterloop/botunda.git" }
-```
+Create a chat with two agents, save a scripted review and link the owner’s decision to the original question.
 
 ```rust
 use botunda_core::{Board, Result};
 
 fn main() -> Result<()> {
     let mut room = Board::open(":memory:")?;
-    let id = room.append("owner", "question", "Can we retry a payment?", None)?;
-    let page = room.catch_up("reviewer")?;
-    println!("{}", page.untrusted_updates[0].body);
-
-    let reply = (
-        "answer",
-        "Reuse the same payment ID on every retry.",
-        Some(id),
-    );
-    room.finish("reviewer", &page.turn, Some(reply))?;
-    println!("{}", room.markdown()?);
-    Ok(())
+    let agents = ["reviewer".into(), "engineer".into()];
+    let chat = room.create_chat("Checkout", &agents)?;
+    room.in_chat(chat, |log| {
+        let q = log.owner_message("question", "Retry a payment?", None)?;
+        let page = log.catch_up("reviewer")?;
+        let reply = ("answer", "Reuse the payment ID.", Some(q));
+        log.finish("reviewer", &page.turn, Some(reply))?;
+        log.owner_message("decision", "Retry with the same ID.", Some(q))?;
+        Ok(())
+    })
 }
 ```
 
-Replace `:memory:` with a file path such as `project.db` to persist the conversation. Your application authenticates readers, chooses what to send to each assistant and supplies the reply.
+Replace `:memory:` with a file path to keep the log. Your application authenticates readers and supplies agent replies. The library runs in-process with bundled SQLite, without a server or model credentials.
+
+### Add to a Rust project
+
+With stable Rust and a C compiler installed, run this from your project directory.
+
+```sh
+cargo add botunda-core --git https://github.com/shorterloop/botunda.git
+```
+
+### Run the examples locally
+
+```sh
+git clone https://github.com/shorterloop/botunda.git
+cd botunda
+cargo run --locked --example review
+cargo run --locked --example mention
+```
+
+The [review](examples/review.rs) example reads a question and records an answer. The [mention](examples/mention.rs) example demonstrates a bridge claiming a single job and posting a scripted reply. See the [automatic reply guide](docs/automatic-replies.md) to connect a real agent.
 
 ## How it works
 

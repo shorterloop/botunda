@@ -1,4 +1,4 @@
-//! One SQLite file per project. Authentication belongs to the embedding application.
+#![doc = include_str!("README.md")]
 pub mod bridge;
 pub mod chat;
 pub mod governor;
