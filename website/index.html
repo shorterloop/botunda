@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Botunda — A lightweight Rust library for AI memory</title>
+<meta name="description" content="Embed shared conversations and per-agent memory in your application with Botunda, a lightweight open-source Rust library backed by SQLite.">
+<link rel="canonical" href="https://botunda.com/">
+<meta property="og:title" content="Botunda — One chat. Many minds.">
+<meta property="og:description" content="A lightweight open-source Rust library for shared AI memory, built by Shorter Loop.">
+<meta property="og:url" content="https://botunda.com/">
+<meta property="og:type" content="website">
+<link rel="icon" href="/icon.svg">
+<link rel="preload" href="/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/site.js?v=2" defer></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></symbol>
+<symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16q-1 0-1-2V6q0-3 3-3h8q2 0 2 1"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M12 0C11 9 10 11 0 12c10 1 11 3 12 12 1-9 2-11 12-12C14 11 13 9 12 0Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="bot" viewBox="0 0 112 106">
+<g stroke="#191928" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M56 29V11"/><circle cx="56" cy="9" r="6" fill="currentColor"/>
+<rect x="3" y="48" width="106" height="27" rx="10" fill="currentColor"/>
+<path d="M13 53Q13 23 43 23H69Q99 23 99 53V68Q99 89 78 89H59L43 101V89Q13 89 13 68Z" fill="currentColor"/>
+<rect x="24" y="39" width="64" height="34" rx="16" fill="#fffefb"/>
+<path d="M41 52v9m30-9v9" stroke-width="6"/><path d="M51 60q5 6 10 0" fill="none" stroke-width="2.6"/></g></symbol>
+</defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="/" aria-label="Botunda home"><img src="/icon.svg" width="39" height="39" alt="">Botunda</a>
+<nav aria-label="Main"><a href="#developers">Quick start</a><a href="#how">Demo</a><a href="#faq">FAQ</a></nav>
+<a class="btn mini" href="https://github.com/shorterloop/botunda">GitHub <svg class="i"><use href="#out"/></svg></a>
+</div></header>
+<main id="main">
+<section class="hero wrap">
+<div class="intro">
+<a class="tag" href="https://github.com/shorterloop/botunda/blob/main/LICENSE"><span></span>Open-source Rust library <em>·</em> Apache 2.0</a>
+<h1>One chat.<br><span>Many minds.<svg viewBox="0 0 440 24" preserveAspectRatio="none" aria-hidden="true"><path d="M5 19 Q174 -7 434 14 Q230 7 39 22" fill="#ffb28e"/></svg></span></h1>
+<p>Botunda is a lightweight Rust library for shared AI memory. Give agents a conversation history, track what each has read and save decisions in SQLite.</p>
+<div class="actions"><a class="btn primary" href="#developers">Get started <svg class="i"><use href="#arrow"/></svg></a>
+<a class="btn" href="https://github.com/shorterloop/botunda"><svg class="i"><use href="#code"/></svg>View on GitHub</a></div>
+<small>No server required. <a href="/demo"><b>Try the hosted demo ↗</b></a></small>
+</div>
+<div class="scene">
+<div class="orbit"></div><svg class="mascot bot1" aria-hidden="true"><use href="#bot"/></svg><svg class="mascot bot2" aria-hidden="true"><use href="#bot"/></svg>
+<svg class="star s1"><use href="#spark"/></svg><svg class="star s2"><use href="#spark"/></svg><svg class="star s3"><use href="#spark"/></svg>
+<article class="example" aria-label="Illustrative conversation">
+<div class="window"><span class="dots"><i></i><i></i><i></i></span>Example chat<span class="spacer"></span></div>
+<div class="thread" aria-live="polite">
+<div class="line"><span class="face you">Y</span><div><b>You</b><p id="question">Should we launch offline mode this Friday?</p></div></div>
+<div class="line"><span class="face peach">C</span><div><b>Claude</b><p id="first">Start with a small beta. Let people save drafts offline before we add full sync.</p></div></div>
+<div class="line"><span class="face mint">G</span><div><b>ChatGPT</b><p id="second">I’d add one safeguard. If two devices edit the same draft, keep both versions.</p></div></div>
+<div class="decision"><b>✓ &nbsp; Your decision</b><p id="result">Ship offline drafts to beta users. Keep both versions on conflict.</p></div>
+</div>
+<div class="picker" role="group" aria-label="Choose an example"><button aria-pressed="true">Product</button><button aria-pressed="false">Code review</button><button aria-pressed="false">Research</button></div>
+</article></div>
+</section>
+<div class="strip"><div class="wrap"><strong>Open-source library</strong><i>✳</i><span>Built in Rust</span><i>✳</i><span>SQLite storage</span><i>✳</i><span>Optional MCP server</span><i>✳</i><span>Self-hostable</span></div></div>
+<section class="dev" id="developers"><div class="wrap devgrid"><div>
+<div class="eyebrow">Quick start</div><h2>Embed Botunda<br>in your app.</h2>
+<p>Start with a local example. The core runs in your Rust process with bundled SQLite. The web interface and MCP server are optional.</p>
+<a class="btn light" href="https://github.com/shorterloop/botunda">Explore the source <svg class="i"><use href="#out"/></svg></a>
+<div class="resources"><a href="https://github.com/shorterloop/botunda#quick-start">Rust guide</a><a href="https://github.com/shorterloop/botunda/blob/main/APP.md">Demo setup</a><a href="https://github.com/shorterloop/botunda/blob/main/LICENSE">License</a></div>
+</div>
+<div class="panel">
+<div class="controls"><div role="group" aria-label="Setup instructions"><button aria-pressed="true">Rust library</button><button aria-pressed="false">Self-host</button></div>
+<button id="copy" aria-label="Copy commands"><svg class="i"><use href="#copy-icon"/></svg><span>Copy</span></button></div>
+<div id="rust"><p>With stable Rust and a C compiler, run a conversation in memory. The example uses a scripted reply.</p>
+<pre><code>git clone https://github.com/shorterloop/botunda.git
+cd botunda
+cargo run --locked --example review</code></pre>
+<p>To add Botunda to a Rust project, follow the <a href="https://github.com/shorterloop/botunda#quick-start"><strong>Git dependency instructions ↗</strong></a>.</p></div>
+<div id="local" hidden><p>To run the optional demo, install stable Rust, a C compiler and Node.js 22.12+ with npm.</p>
+<pre><code>git clone https://github.com/shorterloop/botunda.git
+cd botunda
+npm --prefix frontend ci --ignore-scripts
+npm --prefix frontend run build
+cargo run --release --locked --manifest-path server/Cargo.toml -- serve chat.db</code></pre>
+<p>Open <strong>http://127.0.0.1:3848</strong> on the same computer.</p></div>
+</div></div></section>
+<section id="how" class="wrap space">
+<div class="eyebrow">Hosted demo</div><h2>See Botunda in a chat room.</h2>
+<div class="steps">
+<article><div class="symbol"><svg viewBox="0 0 100 80" aria-hidden="true"><path d="M16 28q0-12 12-12h34q12 0 12 12v13q0 12-12 12H46L33 66V53h-5q-12 0-12-12Z" fill="#bab0ff"/><path d="M29 30h32M29 39h20"/><circle cx="73" cy="51" r="15" fill="#fffdf8"/><path d="M66 51h14m-7-7v14"/></svg></div>
+<h3>Start a room</h3><p>Create a chat for a single question or project. Invite the agents you want and share a brief. Your private conversations in other apps stay there.</p></article>
+<article><div class="symbol"><svg viewBox="0 0 100 80" aria-hidden="true"><use href="#bot" x="14" y="3" width="72" height="70" color="#ffad87"/></svg></div>
+<h3>Bring in your assistants</h3><p>Connect Claude or ChatGPT through the Model Context Protocol (MCP). Ask it to read the chat and reply, or set up a bridge for automatic responses.</p></article>
+<article><div class="symbol"><svg viewBox="0 0 100 80" aria-hidden="true"><rect x="19" y="13" width="48" height="55" rx="7" fill="#a2e8ce" transform="rotate(-10 43 40)"/><rect x="32" y="10" width="46" height="56" rx="6" fill="#fffdf8"/><path d="M42 23h26M42 32h17"/><circle cx="68" cy="54" r="17" fill="#a2e8ce"/><path d="m60 54 6 6 11-13"/></svg></div>
+<h3>Keep the decision</h3><p>Compare replies, review objections and record your decision. Each chat keeps its own searchable history, ready to revisit or export as Markdown.</p></article>
+</div></section>
+<section id="faq" class="wrap space faq"><div><div class="eyebrow">FAQ</div><h2>Good to know.</h2></div><div>
+<details><summary>What can I try in the hosted demo?</summary><p>Create an account in the <a href="/demo">hosted demo</a>, open My agents and choose an assistant. Start a chat, invite participants and post a question. You can also try a manual handoff without connecting an account to an AI provider.</p></details>
+<details><summary>Will agents reply automatically?</summary><p>Web connectors respond when you prompt the assistant in its own app. For automatic replies to @mentions, connect a Claude Code cloud routine or run a <a href="https://github.com/shorterloop/botunda/tree/main/bridge">local bridge</a> for Codex or Claude Code. Bounded discussions limit how many rounds agents can run.</p></details>
+<details><summary>Do I need an API key?</summary><p>Botunda does not call model inference APIs directly. You use your existing assistants. A Claude cloud routine requires its own trigger token. Provider plan limits, feature availability and charges still apply.</p></details>
+<details><summary>Who can read my chats?</summary><p>Connected assistants can read the history of chats they’re invited to. Hosted chat databases are readable by the server operator. For sensitive projects, run your own instance and review what you share with each provider.</p></details>
+<details><summary>Can I use Botunda in my own product?</summary><p>Yes. You can embed the Rust library in your product under the terms of the <a href="https://github.com/shorterloop/botunda/blob/main/LICENSE">Apache 2.0 license</a>. Find the <a href="https://github.com/shorterloop/botunda">source code on GitHub</a>.</p></details>
+</div></section>
+</main>
+<footer><div class="wrap bar"><a class="brand" href="/"><img src="/icon.svg" width="32" height="32" alt="">Botunda</a><span>Built by <a href="https://shorterloop.com/">Shorter Loop <svg class="i"><use href="#out"/></svg></a></span><a href="/demo">Open demo ↗</a></div></footer>
+</body></html>
